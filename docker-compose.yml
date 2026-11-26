@@ -1,0 +1,40 @@
+# One-command local deploy (needs Docker on your PC):
+#   docker compose up --build
+# Then open http://localhost:5173
+# Server: http://localhost:5000/api/health
+# No Atlas needed here — MongoDB runs in its own container.
+services:
+  mongo:
+    image: mongo:7
+    container_name: eventbook-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  server:
+    build: ./server
+    container_name: eventbook-server
+    ports:
+      - "5000:5000"
+    environment:
+      MONGO_URI: mongodb://mongo:27017/eventbook
+      JWT_SECRET: change-this-in-production
+      JWT_EXPIRE: 7d
+      CLIENT_URL: http://localhost:5173
+    depends_on:
+      - mongo
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_API_URL: http://localhost:5000/api
+    container_name: eventbook-client
+    ports:
+      - "5173:80"
+    depends_on:
+      - server
+
+volumes:
+  mongo-data:

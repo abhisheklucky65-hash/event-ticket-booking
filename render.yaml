@@ -1,0 +1,23 @@
+# Render Blueprint — deploys the backend in one click.
+# How to use: push this repo to GitHub, then on render.com
+# New -> Blueprint -> pick this repo. Render reads this file
+# and creates the service below. Then set MONGO_URI + CLIENT_URL
+# in the Render dashboard (see DEPLOY.md Step 3).
+services:
+  - type: web
+    name: eventbook-api
+    env: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false

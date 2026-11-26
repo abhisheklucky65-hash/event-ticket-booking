@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+# Env secrets — never commit these
+.env
+# Build output
+dist/
+# Logs / OS
+*.log
+.DS_Store
