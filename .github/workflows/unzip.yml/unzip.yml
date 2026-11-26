@@ -1,0 +1,35 @@
+name: Unzip project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project zip
+        run: |
+          unzip -o event-ticket-booking-deploy-ready.zip
+          rm event-ticket-booking-deploy-ready.zip
+          if [ ! -f render.yaml ]; then
+            for d in */; do
+              if [ -f "$d/render.yaml" ]; then
+                mv "$d"/* . 2>/dev/null || true
+                mv "$d"/.github . 2>/dev/null || true
+                rmdir "$d" 2>/dev/null || true
+                break
+              fi
+            done
+          fi
+          ls -la
+      - name: Commit extracted files
+        run: |
+          git config user.name "abhisheklucky65-hash"
+          git config user.email "abhisheklucky65@gmail.com"
+          git add -A
+          git commit -m "Add project code from deploy-ready zip" || echo "nothing to commit"
+          git push
